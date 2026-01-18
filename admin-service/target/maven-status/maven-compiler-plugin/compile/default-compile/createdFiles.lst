@@ -1,0 +1,12 @@
+com\tmtsk\admin\service\RoleService.class
+com\tmtsk\admin\entity\Group.class
+com\tmtsk\admin\repository\RoleRepository.class
+com\tmtsk\admin\controller\RoleController.class
+com\tmtsk\admin\repository\FunctionRepository.class
+com\tmtsk\admin\entity\Role.class
+com\tmtsk\admin\entity\Function.class
+com\tmtsk\admin\dto\FunctionDTO.class
+com\tmtsk\admin\AdminServiceApplication.class
+com\tmtsk\admin\entity\UserGroup.class
+com\tmtsk\admin\dto\RoleDTO.class
+com\tmtsk\admin\entity\RoleFunction.class

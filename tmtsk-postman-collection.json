@@ -1,0 +1,235 @@
+{
+  "info": {
+    "name": "TMTSK Microservices - Local Test",
+    "_postman_id": "tmtsk-local-collection-0001",
+    "description": "Postman collection to test TMTSK microservices locally (Eureka + Gateway + login/master/admin).\n- Set environment variables if your ports/hosts differ.\n- Use the Login request to obtain a JWT; it will save token into environment variable `token`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth (login-service)",
+      "item": [
+        {
+          "name": "Login (direct)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url_login}}/api/v1/auth/login",
+              "host": [
+                "{{base_url_login}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Parse JSON and save token + username into environment variables",
+                  "try {",
+                  "  var json = pm.response.json();",
+                  "  if (json && json.data && json.data.token) {",
+                  "    pm.environment.set('token', json.data.token);",
+                  "    if (json.data.user && json.data.user.username) { pm.environment.set('username', json.data.user.username); }",
+                  "    pm.test('Token saved to environment variable `token`', function() { pm.expect(json.data.token).to.exist; });",
+                  "  } else {",
+                  "    pm.test('Login returned token', function() { pm.expect(json.success).to.be.true; });",
+                  "  }",
+                  "} catch (e) {",
+                  "  console.log('Could not parse login response JSON', e);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register (direct)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"email\": \"alice@example.com\",\n  \"password\": \"password123\",\n  \"firstName\": \"Alice\",\n  \"lastName\": \"Doe\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url_login}}/api/v1/auth/register",
+              "host": [ "{{base_url_login}}" ],
+              "path": [ "api", "v1", "auth", "register" ]
+            }
+          }
+        },
+        {
+          "name": "Health (login)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url_login}}/api/v1/auth/health", "host": [ "{{base_url_login}}" ], "path": [ "api", "v1", "auth", "health" ] }
+          }
+        },
+        {
+          "name": "Login (via gateway)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"password123\"\n}" },
+            "url": { "raw": "{{base_url_gateway}}/api/v1/auth/login", "host": [ "{{base_url_gateway}}" ], "path": [ "api", "v1", "auth", "login" ] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  var json = pm.response.json();",
+                  "  if (json && json.data && json.data.token) {",
+                  "    pm.environment.set('token', json.data.token);",
+                  "    if (json.data.user && json.data.user.username) { pm.environment.set('username', json.data.user.username); }",
+                  "  }",
+                  "} catch (e) { console.log(e); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Master Service (departments)",
+      "item": [
+        {
+          "name": "Get All Departments (direct)",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json" } ],
+            "url": { "raw": "{{base_url_master}}/api/v1/masters/departments", "host": [ "{{base_url_master}}" ], "path": [ "api", "v1", "masters", "departments" ] }
+          }
+        },
+        {
+          "name": "Get Department by ID (direct)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url_master}}/api/v1/masters/departments/:id", "host": [ "{{base_url_master}}" ], "path": [ "api", "v1", "masters", "departments", ":id" ] }
+          }
+        },
+        {
+          "name": "Create Department (direct) - Protected",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "X-Username", "value": "{{username}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"DEP001\",\n  \"name\": \"Research\",\n  \"description\": \"Research Department\"\n}"
+            },
+            "url": { "raw": "{{base_url_master}}/api/v1/masters/departments", "host": [ "{{base_url_master}}" ], "path": [ "api", "v1", "masters", "departments" ] }
+          }
+        },
+        {
+          "name": "Create Department (via gateway) - Protected",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "X-Username", "value": "{{username}}" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"code\": \"DEP002\",\n  \"name\": \"Operations\",\n  \"description\": \"Operations Department\"\n}" },
+            "url": { "raw": "{{base_url_gateway}}/api/v1/masters/departments", "host": [ "{{base_url_gateway}}" ], "path": [ "api", "v1", "masters", "departments" ] }
+          }
+        },
+        {
+          "name": "Update Department (direct) - Protected",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "X-Username", "value": "{{username}}" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"code\": \"DEP001\",\n  \"name\": \"Research & Development\",\n  \"description\": \"R&D Department (updated)\"\n}" },
+            "url": { "raw": "{{base_url_master}}/api/v1/masters/departments/:id", "host": [ "{{base_url_master}}" ], "path": [ "api", "v1", "masters", "departments", ":id" ] }
+          }
+        },
+        {
+          "name": "Delete Department (direct) - Protected",
+          "request": {
+            "method": "DELETE",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{base_url_master}}/api/v1/masters/departments/:id", "host": [ "{{base_url_master}}" ], "path": [ "api", "v1", "masters", "departments", ":id" ] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Service (roles)",
+      "item": [
+        {
+          "name": "Get All Roles (direct)",
+          "request": { "method": "GET", "url": { "raw": "{{base_url_admin}}/api/v1/admin/roles", "host": [ "{{base_url_admin}}" ], "path": [ "api", "v1", "admin", "roles" ] } }
+        },
+        {
+          "name": "Get Role by ID (direct)",
+          "request": { "method": "GET", "url": { "raw": "{{base_url_admin}}/api/v1/admin/roles/:id", "host": [ "{{base_url_admin}}" ], "path": [ "api", "v1", "admin", "roles", ":id" ] } }
+        },
+        {
+          "name": "Create Role (direct) - Protected",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "X-Username", "value": "{{username}}" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"ROLE_USER\",\n  \"description\": \"Default user role\"\n}" },
+            "url": { "raw": "{{base_url_admin}}/api/v1/admin/roles", "host": [ "{{base_url_admin}}" ], "path": [ "api", "v1", "admin", "roles" ] }
+          }
+        },
+        {
+          "name": "Update Role (direct) - Protected",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "X-Username", "value": "{{username}}" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"ROLE_USER_UPDATED\",\n  \"description\": \"Updated description\"\n}" },
+            "url": { "raw": "{{base_url_admin}}/api/v1/admin/roles/:id", "host": [ "{{base_url_admin}}" ], "path": [ "api", "v1", "admin", "roles", ":id" ] }
+          }
+        },
+        {
+          "name": "Delete Role (direct) - Protected",
+          "request": { "method": "DELETE", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url_admin}}/api/v1/admin/roles/:id", "host": [ "{{base_url_admin}}" ], "path": [ "api", "v1", "admin", "roles", ":id" ] } }
+        }
+      ]
+    },
+    {
+      "name": "Gateway Tests",
+      "item": [
+        {
+          "name": "Gateway: Get All Departments",
+          "request": { "method": "GET", "header": [ { "key":"Authorization","value":"Bearer {{token}}" } ], "url": { "raw": "{{base_url_gateway}}/api/v1/masters/departments", "host": [ "{{base_url_gateway}}" ], "path": [ "api", "v1", "masters", "departments" ] } }
+        },
+        {
+          "name": "Gateway: Get All Roles",
+          "request": { "method": "GET", "header": [ { "key":"Authorization","value":"Bearer {{token}}" } ], "url": { "raw": "{{base_url_gateway}}/api/v1/admin/roles", "host": [ "{{base_url_gateway}}" ], "path": [ "api", "v1", "admin", "roles" ] } }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "base_url_gateway", "value": "http://localhost:8080" },
+    { "key": "base_url_login", "value": "http://localhost:8081" },
+    { "key": "base_url_master", "value": "http://localhost:8082" },
+    { "key": "base_url_admin", "value": "http://localhost:8083" },
+    { "key": "token", "value": "" },
+    { "key": "username", "value": "" }
+  ]
+}

@@ -1,0 +1,9 @@
+com\tmtsk\master\dto\DepartmentDTO.class
+com\tmtsk\master\controller\DepartmentController.class
+com\tmtsk\master\service\DepartmentService.class
+com\tmtsk\master\MasterServiceApplication.class
+com\tmtsk\master\repository\DepartmentRepository.class
+com\tmtsk\master\repository\DesignationRepository.class
+com\tmtsk\master\dto\DesignationDTO.class
+com\tmtsk\master\entity\Department.class
+com\tmtsk\master\entity\Designation.class
